@@ -1,0 +1,2 @@
+import Link from 'next/link'; import { recipes } from '@/lib/data';
+export function RecipeCard({recipe}:{recipe:typeof recipes[number]}){ return <Link href={`/resep/${recipe.id}`} className="card"><div className="visual" style={{backgroundImage:`url(${recipe.image})`}}/><div className="card-body"><span className="tag">{recipe.difficulty}</span><h3>{recipe.title}</h3><p>{recipe.category} · {recipe.desc}</p><div className="price">{recipe.price}</div><div className="match">♻ {recipe.match}% bahan tersedia</div></div></Link> }
