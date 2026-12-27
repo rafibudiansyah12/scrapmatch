@@ -35,6 +35,15 @@ export async function getOperationalSummary() {
   } catch { return { openComplaints: 0, pendingSuppliers: 0, upcomingSchedules: 0 }; }
 }
 
+export async function getRecentOrders() {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return [];
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data } = await supabase.from('orders').select('id,status,total,created_at').order('created_at', { ascending: false }).limit(8);
+    return data ?? [];
+  } catch { return []; }
+}
+
 export async function getCommissionReport() {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return [{ period: 'Desember 2026', order_count: 8, gross_subtotal: 685000, platform_commission: 45000, pickup_fees: 0, total_paid: 730000 }];
   try {

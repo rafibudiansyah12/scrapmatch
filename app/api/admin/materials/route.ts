@@ -12,3 +12,12 @@ export async function POST(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ data }, { status: 201 });
 }
+
+export async function GET() {
+  const supabase = await createSupabaseServerClient();
+  const { data: isAdmin } = await supabase.rpc('is_admin');
+  if (!isAdmin) return NextResponse.json({ error: 'Akses admin diperlukan.' }, { status: 403 });
+  const { data, error } = await supabase.from('materials').select('id,name,grade,stock,unit,price,created_at,input_by_admin_id,suppliers(business_name)').not('input_by_admin_id', 'is', null).order('created_at', { ascending: false });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ data: data ?? [] });
+}
