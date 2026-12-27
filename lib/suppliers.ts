@@ -39,3 +39,10 @@ export async function getAdminSuppliers() {
   const { data } = await supabase.from('suppliers').select('id,business_name,district').order('business_name');
   return data ?? [];
 }
+
+export async function getCurrentSupplier(userId: string) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return undefined;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from('suppliers').select('id,business_name,business_type,district,city,verification_status').eq('user_id', userId).maybeSingle();
+  return data ?? undefined;
+}
