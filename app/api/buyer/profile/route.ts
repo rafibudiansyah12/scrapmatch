@@ -1,0 +1,4 @@
+import { NextResponse } from 'next/server';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
+
+export async function PATCH(request: Request) { const supabase = await createSupabaseServerClient(); const { data: auth } = await supabase.auth.getUser(); if (!auth.user) return NextResponse.json({ error: 'Silakan masuk.' }, { status: 401 }); const body = await request.json(); if (!/^08[0-9]{8,13}$/.test(String(body.phone ?? ''))) return NextResponse.json({ error: 'Nomor WhatsApp tidak valid.' }, { status: 400 }); const { error } = await supabase.from('users').update({ full_name: String(body.fullName ?? '').trim(), phone: String(body.phone), address: String(body.address ?? '').trim(), district: String(body.district ?? '').trim() }).eq('id', auth.user.id); if (error) return NextResponse.json({ error: error.message }, { status: 400 }); return NextResponse.json({ ok: true }); }
