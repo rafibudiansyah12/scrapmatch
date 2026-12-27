@@ -1,4 +1,4 @@
--- Correct factual PKM-K impact totals: only completed orders count as utilized material.
+-- Correct factual impact totals: only completed orders count as utilized material.
 -- Run after 20261227_pickup_schedule.sql.
 
 create or replace view public.factual_impact_report as
