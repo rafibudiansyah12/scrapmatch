@@ -9,3 +9,14 @@ export async function requireRole(allowed: string[]) {
   if (!profile?.role || !allowed.includes(profile.role)) redirect('/?error=Akses%20tidak%20diizinkan');
   return { supabase, user: auth.user, role: profile.role };
 }
+
+export function safeReturnUrl(value: string | undefined, fallback = '/') {
+  return value && value.startsWith('/') && !value.startsWith('//') ? value : fallback;
+}
+
+export async function requireUser(returnUrl = '/') {
+  const supabase = await createSupabaseServerClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect(`/masuk?returnUrl=${encodeURIComponent(safeReturnUrl(returnUrl))}`);
+  return { supabase, user: auth.user };
+}
