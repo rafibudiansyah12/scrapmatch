@@ -1,18 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, CalendarDays, ClipboardList, FileText, LayoutDashboard, Package, Scale, ShieldCheck, Users } from 'lucide-react';
+import { FileCheck2, FileText, LayoutDashboard, ShieldCheck, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const items = [
   ['/dashboard/admin', 'Admin Panel', LayoutDashboard],
   ['/dashboard/admin/akun', 'Manajemen Akun', Users],
-  ['/dashboard/admin/pendataan', 'Pendataan Material', Package],
-  ['/dashboard/admin/jadwal-pengambilan', 'Jadwal Pengambilan', CalendarDays],
-  ['/dashboard/admin/kalender', 'Kalender Pendataan', ClipboardList],
-  ['/dashboard/admin/komisi', 'Laporan Komisi', FileText],
-  ['/dashboard/admin/statistik', 'Statistik Pemanfaatan', BarChart3],
-  ['/dashboard/admin/dampak', 'Laporan Dampak', Scale],
+  ['/dashboard/admin/moderasi-produk', 'Moderasi Produk', FileCheck2],
+  ['/dashboard/admin/laporan', 'Laporan & Dampak', FileText],
 ] as const;
 
 export function AdminSidebar() {

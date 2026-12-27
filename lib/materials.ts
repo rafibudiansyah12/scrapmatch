@@ -45,7 +45,7 @@ export async function getMaterials(district?: string): Promise<MaterialView[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return (district ? demoMaterials.filter(material => material.location.startsWith(district)).map(demoView) : demoMaterials.map(demoView));
   try {
     const supabase = await createSupabaseServerClient();
-    let query = supabase.from('materials').select('id,supplier_id,name,description,condition,condition_note,grade,unit,stock,stock_grams,last_stock_updated_at,price,price_unit,photo_url,location,pickup_methods,categories(name,slug),suppliers(business_name,city,district,verification_status)').eq('is_active', true).order('created_at', { ascending: false });
+    let query = supabase.from('materials').select('id,supplier_id,name,description,condition,condition_note,grade,unit,stock,stock_grams,last_stock_updated_at,price,price_unit,photo_url,location,pickup_methods,approval_status,categories(name,slug),suppliers!inner(business_name,city,district,verification_status,users!inner(account_status))').eq('is_active', true).eq('approval_status', 'approved').eq('suppliers.verification_status', 'terverifikasi').eq('suppliers.users.account_status', 'active').order('created_at', { ascending: false });
     if (district) query = query.eq('suppliers.district', district);
     const { data, error } = await query;
     if (error) return [];

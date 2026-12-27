@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
 
-export function CostBreakdown({ subtotal }: { subtotal: number }) {
-  const [pickupFee, setPickupFee] = useState(0);
-  const platformFee = Math.round(subtotal * 0.1);
-  return <div className="panel cost-breakdown"><h3>Rincian biaya</h3><div className="ingredient"><span>Subtotal</span><b>Rp {subtotal.toLocaleString('id-ID')}</b></div><div className="ingredient"><span>Komisi platform 10%</span><b>Rp {platformFee.toLocaleString('id-ID')}</b></div><label className="field">Biaya ambil/kirim<select defaultValue="0" onChange={e => setPickupFee(Number(e.target.value))}><option value="0">Drop Jumat / Ambil sendiri · Gratis</option><option value="15000">Kurir Mikro · Rp 15.000</option></select></label><div className="ingredient total-row"><b>Total bayar</b><b>Rp {(subtotal + platformFee + pickupFee).toLocaleString('id-ID')}</b></div></div>;
+export function CostBreakdown({ subtotal, initialShippingFee = 0 }: { subtotal: number; initialShippingFee?: number }) {
+  const [shippingFee, setShippingFee] = useState(initialShippingFee);
+  const serviceFee = subtotal < 100000 ? 1500 : 2000;
+  return <div className="panel cost-breakdown"><h3>Rincian biaya</h3><div className="ingredient"><span>Subtotal barang</span><b>Rp {subtotal.toLocaleString('id-ID')}</b></div><div className="ingredient"><span>Biaya layanan pembeli</span><b>Rp {serviceFee.toLocaleString('id-ID')}</b></div><label className="field">Ongkos kirim<select value={shippingFee} onChange={e => setShippingFee(Number(e.target.value))}><option value="0">Ambil sendiri / Drop Jumat · Gratis</option><option value="15000">Kurir Mikro / Ekspedisi · Rp 15.000</option></select></label><div className="ingredient total-row"><b>Total dibayar pembeli</b><b>Rp {(subtotal + serviceFee + shippingFee).toLocaleString('id-ID')}</b></div><p className="section-note">Komisi platform dibebankan kepada pemasok sesuai tingkat layanan, bukan ditambahkan ke total pembeli.</p></div>;
 }

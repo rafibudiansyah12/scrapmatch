@@ -1,7 +1,7 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export async function getSupplierIncomeReport() {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return [{ period: 'Desember 2026', order_count: 8, gross_sales: 685000, estimated_payout: 616500, sold_weight_grams: 42400 }];
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return [];
   try {
     const supabase = await createSupabaseServerClient();
     const { data: auth } = await supabase.auth.getUser();
@@ -23,16 +23,19 @@ export async function getMaterialMovementSummary() {
 }
 
 export async function getOperationalSummary() {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return { openComplaints: 3, pendingSuppliers: 2, upcomingSchedules: 5 };
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return { openComplaints: 0, pendingSuppliers: 0, upcomingSchedules: 0, pendingProducts: 0, incomingOrders: 0, verifiedSuppliers: 0 };
   try {
     const supabase = await createSupabaseServerClient();
-    const [complaints, suppliers, schedules] = await Promise.all([
+    const [complaints, suppliers, schedules, products, orders, verified] = await Promise.all([
       supabase.from('complaints').select('id', { count: 'exact', head: true }).in('status', ['Terbuka', 'Diproses']),
       supabase.from('suppliers').select('id', { count: 'exact', head: true }).eq('verification_status', 'menunggu'),
       supabase.from('supplier_schedules').select('id', { count: 'exact', head: true }).eq('status', 'Terjadwal').gte('scheduled_for', new Date().toISOString().slice(0, 10)),
+      supabase.from('materials').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).not('status', 'in', '(selesai,dibatalkan)'),
+      supabase.from('suppliers').select('id', { count: 'exact', head: true }).eq('verification_status', 'terverifikasi'),
     ]);
-    return { openComplaints: complaints.count ?? 0, pendingSuppliers: suppliers.count ?? 0, upcomingSchedules: schedules.count ?? 0 };
-  } catch { return { openComplaints: 0, pendingSuppliers: 0, upcomingSchedules: 0 }; }
+    return { openComplaints: complaints.count ?? 0, pendingSuppliers: suppliers.count ?? 0, upcomingSchedules: schedules.count ?? 0, pendingProducts: products.count ?? 0, incomingOrders: orders.count ?? 0, verifiedSuppliers: verified.count ?? 0 };
+  } catch { return { openComplaints: 0, pendingSuppliers: 0, upcomingSchedules: 0, pendingProducts: 0, incomingOrders: 0, verifiedSuppliers: 0 }; }
 }
 
 export async function getRecentOrders() {
