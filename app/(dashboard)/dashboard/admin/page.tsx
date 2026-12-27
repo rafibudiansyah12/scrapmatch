@@ -4,10 +4,11 @@ import { getCommissionReport, getFactualImpactReport, getFinancialTraffic, getOp
 
 export default async function Admin() {
   const { supabase } = await requireRole(['admin']);
-  const [commissions, impact, operations, utilization, traffic, pendingResult] = await Promise.all([
+  const [commissions, impact, operations, utilization, traffic, pendingResult, pendingSuppliersResult] = await Promise.all([
     getCommissionReport(), getFactualImpactReport(), getOperationalSummary(), getUtilizationStats(), getFinancialTraffic(),
     supabase.from('materials').select('id,name,grade,stock,unit,price,photo_url,location,categories(name),suppliers(business_name,district)').eq('approval_status', 'pending').order('created_at', { ascending: false }).limit(5),
+    supabase.from('suppliers').select('id,business_name,district,city,verification_status').eq('verification_status', 'menunggu').limit(5),
   ]);
   const latest: any = commissions[0] ?? {};
-  return <main className="admin-page admin-overview-page"><div className="admin-page-heading admin-overview-heading"><div><h1>Admin Panel — Ringkasan Operasional</h1><p className="section-note">Pantau aktivitas, moderasi bahan sisa, dan verifikasi mitra SCRAPMATCH</p></div><div className="admin-heading-actions"><select defaultValue="december"><option value="december">Desember 2026</option><option value="november">November 2026</option></select><a href="/dashboard/admin/pengaturan" className="btn">⚙ Pengaturan Komisi & Biaya</a><a href="/api/admin/export" className="btn primary-outline">⇩ Ekspor Laporan (CSV)</a></div></div><AdminDashboardOverview metrics={{ commission: Number(latest.platform_commission ?? 0), soldKg: Number(impact.recorded_sold_grams ?? 0) / 1000, pendingProducts: operations.pendingProducts }} pendingProducts={pendingResult.data ?? []} utilization={utilization} traffic={traffic}/></main>;
+  return <main className="admin-page admin-overview-page"><div className="admin-page-heading admin-overview-heading"><div><h1>Ringkasan Operasional</h1></div><div className="admin-heading-actions"><a href="/dashboard/admin/pengaturan" className="btn">⚙ Pengaturan Komisi & Biaya</a><a href="/api/admin/export" className="btn primary-outline">⇩ Ekspor Laporan (CSV)</a></div></div><AdminDashboardOverview metrics={{ commission: Number(latest.platform_commission ?? 0), soldKg: Number(impact.recorded_sold_grams ?? 0) / 1000, pendingProducts: operations.pendingProducts }} pendingProducts={pendingResult.data ?? []} pendingSuppliers={pendingSuppliersResult.data ?? []} utilization={utilization} traffic={traffic}/></main>;
 }
